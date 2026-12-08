@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NexusAI — AI Projects & Services Freelancing Platform</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-logo">AI</div>
+        <div>
+          <div class="brand-title">NexusAI Hub</div>
+          <div class="brand-sub">Freelance Marketplace</div>
+        </div>
+      </div>
+
+      <nav class="side-nav" id="navTabs">
+        <button class="nav-item active" data-tab="projects">
+          <span class="nav-icon">◈</span> AI Projects
+        </button>
+        <button class="nav-item" data-tab="talent">
+          <span class="nav-icon">✦</span> Freelancers & Services
+        </button>
+        <button class="nav-item" data-tab="post-project">
+          <span class="nav-icon">＋</span> Post Project & Match
+        </button>
+        <button class="nav-item" data-tab="proposals">
+          <span class="nav-icon">⇄</span> Proposals & Bidding
+        </button>
+        <button class="nav-item" data-tab="payments">
+          <span class="nav-icon">❖</span> Payments & Reviews
+        </button>
+        <button class="nav-item" data-tab="reports">
+          <span class="nav-icon">▤</span> Executive Reports
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="db-pill">
+          <span class="dot"></span> MySQL 8.0 Connected
+        </div>
+        <div class="muted-xs">PUSL2019 • Information Management</div>
+      </div>
+    </aside>
+
+    <!-- MAIN WORKSPACE -->
+    <div class="main-area">
+      <header class="header-bar">
+        <div>
+          <h1 id="pageHeading">AI Projects Marketplace</h1>
+          <p id="pageSubheading" class="muted">Browse client requirements, filter by AI domain, and submit proposals.</p>
+        </div>
+        <div class="header-stats" id="headerStats"></div>
+      </header>
+
+      <main class="content-wrap">
+        <div id="toast" class="toast hidden"></div>
+
+        <!-- TAB 1: PROJECTS -->
+        <section id="tab-projects" class="tab-panel active">
+          <div class="filter-bar card">
+            <input type="text" id="searchProjectInput" class="search-input" placeholder="Search projects, clients, or AI skills..." />
+            <select id="filterCategory">
+              <option value="">All AI Domains</option>
+              <option value="Machine Learning">Machine Learning</option>
+              <option value="Deep Learning">Deep Learning</option>
+              <option value="NLP">NLP</option>
+              <option value="Computer Vision">Computer Vision</option>
+              <option value="Generative AI">Generative AI</option>
+              <option value="Data Analytics">Data Analytics</option>
+            </select>
+            <select id="filterStatus">
+              <option value="">All Statuses</option>
+              <option value="Open">Open</option>
+              <option value="Assigned">Assigned</option>
+              <option value="In Progress">In Progress</option>
+              <option value="Completed">Completed</option>
+            </select>
+            <button id="btnLoadProjects" class="btn btn-secondary">Refresh</button>
+          </div>
+
+          <div id="projectsGrid" class="cards-grid"></div>
+        </section>
+
+        <!-- TAB 2: FREELANCERS & SERVICES -->
+        <section id="tab-talent" class="tab-panel">
+          <h2 class="section-title">Verified AI Freelancers</h2>
+          <div id="freelancersGrid" class="cards-grid"></div>
+
+          <h2 class="section-title mt-5">Packaged AI Services</h2>
+          <div id="servicesGrid" class="cards-grid"></div>
+        </section>
+
+        <!-- TAB 3: POST PROJECT & MATCHING FREELANCERS -->
+        <section id="tab-post-project" class="tab-panel">
+          <div class="two-col">
+            <div class="card">
+              <div class="card-header">
+                <h2>Publish New AI Project</h2>
+                <span class="chip">CALL sp_create_project()</span>
+              </div>
+              <form id="createProjectForm" class="form-stack">
+                <label>
+                  Client Organization
+                  <select id="projClientId" required></select>
+                </label>
+                <label>
+                  Project Title
+                  <input type="text" id="projTitle" placeholder="e.g., Sinhala Legal Document Summarizer" required />
+                </label>
+                <div class="row-2">
+                  <label>
+                    Primary AI Skill
+                    <select id="projSkillId"></select>
+                  </label>
+                  <label>
+                    Budget (USD)
+                    <input type="number" id="projBudget" step="0.01" min="1" placeholder="2200" required />
+                  </label>
+                </div>
+                <label>
+                  Project Scope & Deliverables
+                  <textarea id="projDescription" rows="4" placeholder="Describe dataset requirements, expected accuracy, and delivery milestones..." required></textarea>
+                </label>
+                <button type="submit" class="btn btn-primary">Publish Project</button>
+              </form>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h2>Smart Talent Matcher</h2>
+                <span class="chip">CALL sp_get_freelancers_by_skill()</span>
+              </div>
+              <p class="muted">Query ranked freelancers by skill proficiency and rating using the stored procedure.</p>
+              <div class="inline-row">
+                <select id="matchSkillSelect"></select>
+                <button id="btnFindFreelancers" class="btn btn-primary">Find Talent</button>
+              </div>
+              <div id="matchingFreelancersList" class="stack-list"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 4: PROPOSALS -->
+        <section id="tab-proposals" class="tab-panel">
+          <div class="two-col-wide">
+            <div class="card">
+              <h2>Submit Freelancer Proposal</h2>
+              <form id="proposalForm" class="form-stack">
+                <label>
+                  Target Project
+                  <select id="propProjectId" required></select>
+                </label>
+                <label>
+                  Freelancer Profile
+                  <select id="propFreelancerId" required></select>
+                </label>
+                <div class="row-2">
+                  <label>
+                    Bid Amount (USD)
+                    <input type="number" id="propAmount" step="0.01" min="1" placeholder="1950" required />
+                  </label>
+                  <label>
+                    Delivery (Days)
+                    <input type="number" id="propDays" min="1" placeholder="14" required />
+                  </label>
+                </div>
+                <label>
+                  Technical Approach / Cover Letter
+                  <textarea id="propCover" rows="3" placeholder="Outline your model architecture and timeline..."></textarea>
+                </label>
+                <button type="submit" class="btn btn-primary">Submit Proposal</button>
+              </form>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h2>Submitted Proposals</h2>
+                <span class="chip">TRIGGER trg_after_assignment_insert</span>
+              </div>
+              <p class="muted">Accepting a pending proposal creates an assignment and automatically sets project status to <strong>Assigned</strong>.</p>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Project</th>
+                      <th>Freelancer</th>
+                      <th>Bid</th>
+                      <th>Timeline</th>
+                      <th>Status</th>
+                      <th>Action</th>
+                    </tr>
+                  </thead>
+                  <tbody id="proposalsBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 5: PAYMENTS & REVIEWS -->
+        <section id="tab-payments" class="tab-panel">
+          <div class="two-col-wide">
+            <div class="card">
+              <h2>Record Milestone Payment</h2>
+              <form id="paymentForm" class="form-stack">
+                <label>
+                  Project Assignment
+                  <select id="payAssignmentId" required></select>
+                </label>
+                <div class="row-2">
+                  <label>
+                    Amount (USD)
+                    <input type="number" id="payAmount" step="0.01" min="1" placeholder="1000" required />
+                  </label>
+                  <label>
+                    Status
+                    <select id="payStatus">
+                      <option value="Completed">Completed</option>
+                      <option value="Pending">Pending</option>
+                    </select>
+                  </label>
+                </div>
+                <button type="submit" class="btn btn-primary">Record Payment</button>
+              </form>
+
+              <hr class="divider" />
+
+              <div class="card-header">
+                <h2>Post Client Review</h2>
+                <span class="chip">TRIGGER trg_after_review_insert</span>
+              </div>
+              <form id="reviewForm" class="form-stack">
+                <label>
+                  Assignment
+                  <select id="revAssignmentId" required></select>
+                </label>
+                <div class="row-2">
+                  <label>
+                    Client Reviewer User ID (7–10)
+                    <input type="number" id="revUserId" min="1" value="7" required />
+                  </label>
+                  <label>
+                    Rating
+                    <select id="revRating">
+                      <option value="5">★★★★★ (5.0)</option>
+                      <option value="4">★★★★☆ (4.0)</option>
+                      <option value="3">★★★☆☆ (3.0)</option>
+                      <option value="2">★★☆☆☆ (2.0)</option>
+                      <option value="1">★☆☆☆☆ (1.0)</option>
+                    </select>
+                  </label>
+                </div>
+                <label>
+                  Review Feedback
+                  <textarea id="revComment" rows="2" placeholder="Comment on code quality and communication..."></textarea>
+                </label>
+                <button type="submit" class="btn btn-secondary">Submit Review</button>
+              </form>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h2>Assignments & Payment Progress</h2>
+                <span class="chip">UDF fn_assignment_paid_amount</span>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Project</th>
+                      <th>Freelancer</th>
+                      <th>Agreed</th>
+                      <th>Paid Progress</th>
+                      <th>10% Fee</th>
+                    </tr>
+                  </thead>
+                  <tbody id="assignmentsBody"></tbody>
+                </table>
+              </div>
+
+              <h3 class="mt-4">Transaction Ledger</h3>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>ID</th>
+                      <th>Project</th>
+                      <th>Amount</th>
+                      <th>Fee (10%)</th>
+                      <th>Status</th>
+                    </tr>
+                  </thead>
+                  <tbody id="paymentsBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 6: REPORTS & VIEWS -->
+        <section id="tab-reports" class="tab-panel">
+          <div class="kpi-row" id="kpiRow"></div>
+
+          <div class="card mt-4">
+            <div class="card-header">
+              <h2>Freelancer Performance & Earnings</h2>
+              <span class="chip">VIEW vw_freelancer_project_summary</span>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Freelancer</th>
+                    <th>Hourly Rate</th>
+                    <th>Avg Rating</th>
+                    <th>Assignments</th>
+                    <th>Contract Value</th>
+                    <th>Total Paid</th>
+                  </tr>
+                </thead>
+                <tbody id="freelancerSummaryBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card mt-4">
+            <div class="card-header">
+              <h2>Project Financial & Escrow Summary</h2>
+              <span class="chip">VIEW vw_project_payment_summary</span>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Project</th>
+                    <th>Client Organization</th>
+                    <th>Status</th>
+                    <th>Budget</th>
+                    <th>Agreed</th>
+                    <th>Paid</th>
+                    <th>Outstanding</th>
+                  </tr>
+                </thead>
+                <tbody id="paymentSummaryBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- QUICK BID MODAL -->
+  <div id="bidModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="card-header">
+        <h2 id="modalProjectTitle">Submit Proposal</h2>
+        <button id="closeModalBtn" class="icon-close">✕</button>
+      </div>
+      <p id="modalProjectMeta" class="muted"></p>
+      <form id="modalProposalForm" class="form-stack">
+        <input type="hidden" id="modalProjectId" />
+        <label>
+          Select Freelancer
+          <select id="modalFreelancerId" required></select>
+        </label>
+        <div class="row-2">
+          <label>
+            Proposed Amount (USD)
+            <input type="number" id="modalAmount" step="0.01" min="1" required />
+          </label>
+          <label>
+            Estimated Days
+            <input type="number" id="modalDays" min="1" value="14" required />
+          </label>
+        </div>
+        <label>
+          Cover Letter
+          <textarea id="modalCover" rows="3" placeholder="Why are you the best fit for this AI project?" required></textarea>
+        </label>
+        <div style="display:flex;justify-content:flex-end;gap:8px;">
+          <button type="button" id="cancelModalBtn" class="btn btn-secondary">Cancel</button>
+          <button type="submit" class="btn btn-primary">Send Proposal</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
